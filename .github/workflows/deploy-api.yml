@@ -1,0 +1,74 @@
+name: CI/CD Deploy API to Amazon EKS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/api/**"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER_NAME: andes-eks-chaparro
+  K8S_NAMESPACE: andes-prod
+  ECR_REPOSITORY: andes-market/api
+
+jobs:
+  build-push-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Autenticar con AWS vía OIDC (cuenta propia)
+        if: ${{ vars.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Autenticar con AWS Academy Learner Lab (credenciales temporales de sesión)
+        if: ${{ vars.AWS_ROLE_ARN == '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Iniciar sesión en Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Construir y publicar imagen de API en ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="ci-${SHORT_SHA}"
+          IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${TAG}"
+          docker build -t "${IMAGE_URI}" -t "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest" ./apps/api
+          docker push "${IMAGE_URI}"
+          docker push "${ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+          echo "image_uri=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Configurar acceso a Amazon EKS
+        run: |
+          aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER_NAME"
+
+      - name: Actualizar Deployment de API en EKS
+        env:
+          IMAGE_URI: ${{ steps.build-image.outputs.image_uri }}
+          IMAGE_TAG: ${{ steps.build-image.outputs.image_tag }}
+        run: |
+          kubectl set image deployment/api api="${IMAGE_URI}" -n "$K8S_NAMESPACE"
+          kubectl annotate deployment/api kubernetes.io/change-cause="CI/CD deploy ${IMAGE_TAG}" -n "$K8S_NAMESPACE" --overwrite
+          kubectl rollout status deployment/api -n "$K8S_NAMESPACE" --timeout=180s
+          kubectl get pods -n "$K8S_NAMESPACE" -l app=api -o wide

@@ -1,0 +1,43 @@
+# Terraform state & sensitive vars (NUNCA subir a Git - penalidad -4 pts)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Kubernetes secrets reales (solo subir .example)
+k8s/02-db-secret.yaml
+k8s/*secret*.yaml
+!k8s/*.example
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+aws-credentials*
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Evidencias temporales en texto (el informe final PDF y diagrama sí se suben)
+docs/evidence-*.txt
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

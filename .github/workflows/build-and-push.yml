@@ -1,0 +1,76 @@
+name: Build & Push Images to ECR
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Etiqueta de versión a publicar (ej. v1.0.0, v1.1.0)"
+        required: true
+        default: "v1.0.0"
+      component:
+        description: "Componente a construir"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - api
+          - frontend
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Autenticar con AWS vía OIDC (cuenta propia)
+        if: ${{ vars.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Autenticar con AWS Academy Learner Lab (credenciales temporales de sesión)
+        if: ${{ vars.AWS_ROLE_ARN == '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Iniciar sesión en Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Construir y subir frontend
+        if: ${{ inputs.component == 'all' || inputs.component == 'frontend' }}
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          docker build -t "$ECR_REGISTRY/andes-market/frontend:$IMAGE_TAG" \
+                       -t "$ECR_REGISTRY/andes-market/frontend:latest" \
+                       ./apps/frontend
+          docker push "$ECR_REGISTRY/andes-market/frontend:$IMAGE_TAG"
+          docker push "$ECR_REGISTRY/andes-market/frontend:latest"
+
+      - name: Construir y subir api
+        if: ${{ inputs.component == 'all' || inputs.component == 'api' }}
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          docker build -t "$ECR_REGISTRY/andes-market/api:$IMAGE_TAG" \
+                       -t "$ECR_REGISTRY/andes-market/api:latest" \
+                       ./apps/api
+          docker push "$ECR_REGISTRY/andes-market/api:$IMAGE_TAG"
+          docker push "$ECR_REGISTRY/andes-market/api:latest"

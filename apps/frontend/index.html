@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andes Market · Catálogo en Amazon EKS</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.8rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 0.95rem; }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: ui-monospace, monospace;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 { margin-top: 0; font-size: 1.15rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 0.75rem 0 0.25rem; }
+    input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.7rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button:hover { opacity: 0.92; }
+    .status { margin-top: 0.75rem; font-size: 0.85rem; min-height: 1.2rem; }
+    .ok { color: var(--accent-2); }
+    .err { color: #f87171; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .price { font-weight: 700; color: var(--accent-2); }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .refresh-btn {
+      width: auto;
+      margin: 0;
+      padding: 0.4rem 0.8rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🏔️ Andes Market</h1>
+        <p class="subtitle">Catálogo en línea desplegado en Amazon EKS · Arquitectura de 3 capas</p>
+      </div>
+      <div class="badge" id="api-meta">Conectando con API...</div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Nuevo producto</h2>
+        <form id="product-form">
+          <label for="name">Nombre del producto</label>
+          <input id="name" required placeholder="Ej. Maca Negra de Junín 500g" />
+
+          <label for="category">Categoría</label>
+          <input id="category" value="Productos Andinos" />
+
+          <label for="price">Precio (S/)</label>
+          <input id="price" type="number" step="0.10" min="0.10" required placeholder="29.90" />
+
+          <label for="stock">Stock disponible</label>
+          <input id="stock" type="number" min="0" value="25" />
+
+          <button type="submit">Agregar al catálogo</button>
+          <div class="status" id="form-status"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">Catálogo (<span id="count">0</span>)</h2>
+          <button class="refresh-btn" id="refresh-btn" type="button">↻ Actualizar</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+            </tr>
+          </thead>
+          <tbody id="products-body">
+            <tr><td colspan="5" style="color:#94a3b8;">Cargando productos...</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const bodyEl = document.getElementById('products-body');
+    const countEl = document.getElementById('count');
+    const metaEl = document.getElementById('api-meta');
+    const statusEl = document.getElementById('form-status');
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        metaEl.textContent = `API ${data.version} · Pod: ${data.pod}`;
+        countEl.textContent = data.count;
+
+        if (!data.products.length) {
+          bodyEl.innerHTML = '<tr><td colspan="5">No hay productos registrados.</td></tr>';
+          return;
+        }
+
+        bodyEl.innerHTML = data.products
+          .map(
+            (p) => `
+            <tr>
+              <td>#${p.id}</td>
+              <td>${escapeHtml(p.name)}</td>
+              <td>${escapeHtml(p.category)}</td>
+              <td class="price">S/ ${Number(p.price).toFixed(2)}</td>
+              <td>${p.stock}</td>
+            </tr>`
+          )
+          .join('');
+      } catch (err) {
+        metaEl.textContent = 'API sin conexión';
+        bodyEl.innerHTML = `<tr><td colspan="5" class="err">Error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.className = 'status';
+      statusEl.textContent = 'Guardando...';
+
+      const payload = {
+        name: document.getElementById('name').value,
+        category: document.getElementById('category').value,
+        price: Number(document.getElementById('price').value),
+        stock: Number(document.getElementById('stock').value)
+      };
+
+      try {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error creando producto');
+
+        statusEl.className = 'status ok';
+        statusEl.textContent = `Producto #${data.product.id} guardado correctamente.`;
+        e.target.reset();
+        document.getElementById('category').value = 'Productos Andinos';
+        document.getElementById('stock').value = '25';
+        await loadProducts();
+      } catch (err) {
+        statusEl.className = 'status err';
+        statusEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById('refresh-btn').addEventListener('click', loadProducts);
+    loadProducts();
+  </script>
+</body>
+</html>

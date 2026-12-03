@@ -1,0 +1,13 @@
+# Copia este archivo como terraform.tfvars y completa tus valores.
+# Nunca subas terraform.tfvars a Git si contiene correos o datos sensibles.
+
+aws_region      = "us-east-1"
+use_learner_lab = true
+project_tag     = "AP7"
+student_tag     = "chaparro-medalid"
+cluster_name    = "andes-eks-chaparro"
+cluster_version = "1.37"
+
+# Reemplaza <tu-usuario-github> por tu usuario real de GitHub
+github_repo  = "medalidChaparro/andes-eks-chaparro"
+budget_email = ""
