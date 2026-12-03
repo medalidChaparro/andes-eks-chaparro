@@ -7,7 +7,9 @@ const app = express();
 app.use(express.json());
 
 const PORT = Number(process.env.PORT || 3000);
-const APP_VERSION = process.env.APP_VERSION || 'v1.0.0';
+const APP_VERSION = process.env.APP_VERSION || 'v1.1.0';
+const RELEASE_VERSION = 'v1.1.0';
+const RELEASE_NOTE = 'Actualizacion sin cortes v1.1.0 (Cyber Wow)';
 const POD_NAME = os.hostname();
 
 const pool = new Pool({
@@ -116,7 +118,9 @@ app.get('/api/products', async (req, res) => {
 
     res.status(200).json({
       store: 'Andes Market',
-      version: APP_VERSION,
+      version: RELEASE_VERSION,
+      configVersion: APP_VERSION,
+      releaseNote: RELEASE_NOTE,
       pod: POD_NAME,
       catalogHash: digest,
       count: rows.length,
