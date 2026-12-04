@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1120" height="680" fill="#f8fafc" rx="12"/>
+
+  <!-- Encabezado -->
+  <text x="36" y="38" font-size="20" font-weight="700" fill="#0f172a">Arquitectura AWS EKS · Andes Market (andes-eks-chaparro)</text>
+  <text x="36" y="58" font-size="12.5" fill="#475569">Región: us-east-1 · Cuenta: 058264269492 · Etiquetas: Proyecto=AP7, Alumno=chaparro-medalid · IaC: Terraform</text>
+
+  <!-- Usuarios (Internet) -->
+  <rect x="195" y="76" width="230" height="44" rx="22" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#shadow)"/>
+  <text x="310" y="103" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0369a1">Usuarios (Internet · HTTP :80)</text>
+
+  <!-- VPC Container -->
+  <rect x="36" y="144" width="730" height="500" rx="14" fill="#ffffff" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="36" y="144" width="730" height="34" rx="14" fill="#1e293b"/>
+  <rect x="36" y="164" width="730" height="14" fill="#1e293b"/>
+  <text x="54" y="166" font-size="13" font-weight="700" fill="#f8fafc">VPC 10.0.0.0/16 (vpc-0471aa59bfc0fe1f5) · 2 AZs (us-east-1a, us-east-1b) · IGW</text>
+
+  <!-- Subredes Públicas -->
+  <rect x="56" y="194" width="690" height="110" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text x="72" y="214" font-size="12" font-weight="700" fill="#0369a1">Subredes Públicas: 10.0.1.0/24 (1a), 10.0.2.0/24 (1b) · Tag: kubernetes.io/role/elb=1</text>
+
+  <!-- ALB -->
+  <rect x="78" y="226" width="335" height="64" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="245" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Application Load Balancer (Ingress ALB)</text>
+  <text x="245" y="268" text-anchor="middle" font-size="11.5" fill="#475569">internet-facing · target-type: ip</text>
+  <text x="245" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0284c7">/ → frontend:80   |   /api → api:80</text>
+
+  <!-- NAT Gateway -->
+  <rect x="444" y="226" width="282" height="64" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="585" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">NAT Gateway Único (Ahorro de costos)</text>
+  <text x="585" y="270" text-anchor="middle" font-size="11.5" fill="#475569">Salida a Internet de nodos privados</text>
+  <text x="585" y="284" text-anchor="middle" font-size="11" fill="#64748b">(pull ECR, CloudWatch, actualizaciones)</text>
+
+  <!-- Subredes Privadas / EKS -->
+  <rect x="56" y="324" width="690" height="302" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="72" y="344" font-size="12" font-weight="700" fill="#334155">Subredes Privadas: 10.0.11.0/24 (1a), 10.0.12.0/24 (1b) · EKS v1.37 · 2 nodos c7i-flex.large (min 1, max 3)</text>
+
+  <!-- Namespace andes-prod -->
+  <rect x="76" y="360" width="650" height="190" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="92" y="380" font-size="12" font-weight="700" fill="#0f172a">namespace: andes-prod</text>
+
+  <!-- Frontend -->
+  <rect x="92" y="396" width="180" height="136" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="182" y="420" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">frontend</text>
+  <text x="182" y="440" text-anchor="middle" font-size="11.5" fill="#334155">Nginx unprivileged (:8080)</text>
+  <text x="182" y="458" text-anchor="middle" font-size="11.5" fill="#334155">Deployment · 2 réplicas</text>
+  <text x="182" y="476" text-anchor="middle" font-size="11" fill="#475569">Service ClusterIP :80</text>
+  <text x="182" y="495" text-anchor="middle" font-size="10.5" fill="#64748b">No-root (UID 101)</text>
+  <text x="182" y="512" text-anchor="middle" font-size="10.5" fill="#64748b">Probes + CPU/Mem limits</text>
+
+  <!-- API -->
+  <rect x="308" y="396" width="194" height="136" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="405" y="420" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">api (Node.js REST)</text>
+  <text x="405" y="440" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">HPA: 2 a 6 pods (60% CPU)</text>
+  <text x="405" y="458" text-anchor="middle" font-size="11.5" fill="#1e40af">RollingUpdate (0 unavail / +1)</text>
+  <text x="405" y="476" text-anchor="middle" font-size="11" fill="#1e3a8a">ConfigMap + Secret · ClusterIP</text>
+  <text x="405" y="495" text-anchor="middle" font-size="10.5" fill="#1e40af">No-root (node UID 1000)</text>
+  <text x="405" y="512" text-anchor="middle" font-size="10.5" fill="#1e40af">/api/healthz + /api/readyz</text>
+
+  <!-- DB -->
+  <rect x="538" y="396" width="172" height="136" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="624" y="420" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">db (PostgreSQL 16)</text>
+  <text x="624" y="440" text-anchor="middle" font-size="11.5" fill="#166534">StatefulSet · 1 réplica</text>
+  <text x="624" y="458" text-anchor="middle" font-size="11.5" fill="#166534">PVC 5 Gi · StorageClass gp3</text>
+  <text x="624" y="476" text-anchor="middle" font-size="11" fill="#15803d">Headless Service :5432</text>
+  <text x="624" y="495" text-anchor="middle" font-size="10.5" fill="#166534">Secret andes-db-secret</text>
+  <text x="624" y="512" text-anchor="middle" font-size="10.5" fill="#166534">Volumen EBS cifrado</text>
+
+  <!-- Add-ons bar -->
+  <rect x="76" y="564" width="650" height="46" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="401" y="584" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Complementos del clúster (kube-system / amazon-cloudwatch)</text>
+  <text x="401" y="601" text-anchor="middle" font-size="11" fill="#334155">metrics-server (Helm)  ·  AWS Load Balancer Controller (Helm)  ·  EBS CSI Driver  ·  CloudWatch Agent + Fluent Bit</text>
+
+  <!-- Servicios externos a la derecha -->
+  <!-- GitHub Actions CI/CD -->
+  <rect x="816" y="144" width="268" height="104" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="950" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">Pipeline CI/CD</text>
+  <text x="950" y="193" text-anchor="middle" font-size="11.5" fill="#334155">GitHub Actions (push a main)</text>
+  <text x="950" y="211" text-anchor="middle" font-size="11" fill="#5b21b6">Build Docker + Push ECR + kubectl</text>
+  <text x="950" y="229" text-anchor="middle" font-size="10.5" fill="#64748b">OIDC (cuenta AWS) / Secrets (Learner Lab)</text>
+
+  <!-- Amazon ECR -->
+  <rect x="816" y="294" width="268" height="100" rx="12" fill="#ffffff" stroke="#ea580c" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="950" y="322" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">Amazon ECR</text>
+  <text x="950" y="343" text-anchor="middle" font-size="11.5" fill="#334155">andes-market/frontend (v1.0.0)</text>
+  <text x="950" y="361" text-anchor="middle" font-size="11.5" fill="#334155">andes-market/api (v1.0.0, v1.1.0, ci-*)</text>
+  <text x="950" y="379" text-anchor="middle" font-size="10.5" fill="#c2410c">Scan on push habilitado</text>
+
+  <!-- Amazon CloudWatch -->
+  <rect x="816" y="454" width="268" height="110" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="950" y="482" text-anchor="middle" font-size="14" font-weight="700" fill="#115e59">Amazon CloudWatch</text>
+  <text x="950" y="503" text-anchor="middle" font-size="11.5" fill="#334155">Container Insights + Fluent Bit</text>
+  <text x="950" y="522" text-anchor="middle" font-size="10.5" fill="#0f766e">/aws/containerinsights/</text>
+  <text x="950" y="538" text-anchor="middle" font-size="10.5" fill="#0f766e">andes-eks-chaparro/application</text>
+  <text x="950" y="554" text-anchor="middle" font-size="10.5" fill="#64748b">Logs JSON de API + métricas de pods</text>
+
+  <!-- k6 Load Test -->
+  <rect x="816" y="590" width="268" height="54" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="950" y="613" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Prueba de carga k6 (3m30s)</text>
+  <text x="950" y="631" text-anchor="middle" font-size="11" fill="#78350f">25,734 reqs · 0% errores · HPA 2→6→2</text>
+
+  <!-- Flechas -->
+  <!-- Internet -> ALB -->
+  <line x1="280" y1="120" x2="245" y2="224" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- ALB -> frontend (/) -->
+  <path d="M 182 290 L 182 394" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="168" y="317" font-size="11" font-weight="700" fill="#0284c7">/</text>
+
+  <!-- ALB -> api (/api) -->
+  <path d="M 355 290 L 355 394" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="364" y="317" font-size="11" font-weight="700" fill="#0284c7">/api</text>
+
+  <!-- frontend -> api -->
+  <line x1="272" y1="464" x2="306" y2="464" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- api -> db -->
+  <line x1="502" y1="464" x2="536" y2="464" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- CI/CD -> ECR -->
+  <line x1="950" y1="248" x2="950" y2="292" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="960" y="275" font-size="11" font-weight="600" fill="#5b21b6">push imágenes</text>
+
+  <!-- ECR -> EKS (pull vía NAT GW) -->
+  <path d="M 816 344 L 748 344 L 748 380 L 728 380" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <text x="772" y="336" font-size="10.5" font-weight="600" fill="#c2410c">pull</text>
+
+  <!-- EKS -> CloudWatch -->
+  <line x1="726" y1="509" x2="814" y2="509" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="770" y="501" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">logs</text>
+</svg>

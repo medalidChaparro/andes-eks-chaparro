@@ -33,8 +33,10 @@ aws-credentials*
 node_modules/
 npm-debug.log*
 
-# Evidencias temporales en texto (el informe final PDF y diagrama sí se suben)
+# Evidencias temporales (el informe final PDF y el diagrama SVG sí se suben)
 docs/evidence-*.txt
+docs/img/
+docs/*.html
 
 # OS / Editor
 .DS_Store

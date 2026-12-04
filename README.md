@@ -7,7 +7,7 @@ Infraestructura como Código (Terraform), aplicación de 3 capas (`frontend`, `a
 - **Región AWS:** `us-east-1`
 - **Clúster EKS:** `andes-eks-chaparro`
 - **Etiquetas obligatorias:** `Proyecto=AP7`, `Alumno=chaparro-medalid`
-- **Video demostrativo (5–8 min):** *(Pendiente de enlazar al finalizar las pruebas)*
+- **Video demostrativo (5–8 min):** https://youtu.be/JSm4CMTBc0w
 
 ---
 
